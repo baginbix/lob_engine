@@ -42,7 +42,7 @@ else()
         target_link_options(lob_core INTERFACE -fsanitize=thread)
     else()
         target_compile_options(lob_core INTERFACE
-            $<$<CONFIG:Debug>:-O1 -g -fsanitize=address,undefined-fno-omit-frame-pointer>
+            $<$<CONFIG:Debug>:-O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer>
         )
         target_link_options(lob_core INTERFACE
             $<$<CONFIG:Debug>:-fsanitize=address,undefined>
@@ -69,6 +69,16 @@ add_executable(lob_tests
 )
 
 target_link_libraries(lob_tests PRIVATE lob_core Catch2::Catch2WithMain)
+
+if(MSVC AND ASAN_DLLS)
+    foreach(target_name lob_engine lob_tests)
+        add_custom_command(TARGET ${target_name} POST_BUILD
+            COMMAND ${CMAKE_COMMAND} -E $<IF:$<CONFIG:Debug>,copy_if_different,true>
+                ${ASAN_DLLS} $<TARGET_FILE_DIR:${target_name}>
+            VERBATIM
+        )
+    endforeach()
+endif()
 
 include(Catch)
 catch_discover_tests(lob_tests)
