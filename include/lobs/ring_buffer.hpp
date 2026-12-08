@@ -3,12 +3,14 @@
 #include <cstddef>
 #include <array>
 #include <new>
+#include <type_traits>
 namespace lob{
     inline constexpr size_t kCacheLineSize = 64;
     template<typename T, size_t Capacity>
     class RingBuffer{
-        static_assert((Capacity & Capacity - 1) == 0)
-        static constexpr kMask = Capacity - 1;
+        static_assert((Capacity & (Capacity - 1)) == 0);
+        static_assert(std::is_trivially_copyable_v<T>);
+        static constexpr size_t kMask = Capacity - 1;
     public:
 
         bool try_push(const T& item) noexcept{

@@ -52,7 +52,13 @@ endif()
 
 Include(FetchContent)
 
-add_executable(lob_engine src/main.cpp)
+add_executable(lob_engine 
+    include/lobs/ring_buffer.hpp
+    include/lobs/types.hpp    
+    src/itch_parser.cpp
+    src/order_book.cpp
+    src/main.cpp
+)
 target_link_libraries(lob_engine PRIVATE lob_core)
 
 FetchContent_Declare(

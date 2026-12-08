@@ -1,0 +1,22 @@
+lob-engine/
+├── CMakeLists.txt               # C++23 build config (Debug ASan/UBSan, TSan, Release -O3)
+├── .gitignore                   # Ignore build/, compile_commands.json, and data/*.bin
+├── data/                        # Local Nasdaq ITCH 5.0 sample files (gitignored)
+├── include/lob/
+│   ├── types.hpp                # Fixed-point Price/Qty, Side, OrderId, ArenaIdx, RingEvent
+│   ├── spsc_ring_buffer.hpp     # Cache-padded lock-free queue (parser -> book thread)
+│   ├── object_pool.hpp          # Pre-allocated flat Order arena with O(1) free-list
+│   ├── order_book.hpp           # Intrusive L3 book (both ITCH replay & matching APIs)
+│   └── itch_parser.hpp          # Zero-copy big-endian binary reader (std::span + byteswap)
+├── src/
+│   ├── main.cpp                 # Thread pinning + SPSC feed-to-book pipeline runner
+│   └── order_book.cpp           # Core book mutations, matching, and BBO maintenance
+├── tests/
+│   ├── test_matching.cpp        # Catch2 tests: price-time priority, partial fills, cancels
+│   ├── test_itch_parser.cpp     # Catch2 tests: binary message decoding & invariant checks
+│   └── test_spsc_stress.cpp     # Multi-threaded ring buffer fuzzing (run under -DENABLE_TSAN=ON)
+├── bench/
+│   ├── bench_book.cpp           # Flat arena L3 book vs. std::map + std::list baseline
+│   └── bench_latency.cpp        # __rdtsc() tick-to-book p50/p99/p99.9 distribution
+└── scripts/
+    └── run_perf.sh              # taskset core pinning + perf stat cache/branch countersa
