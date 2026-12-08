@@ -39,16 +39,27 @@ namespace lob{
         return idx;
     }
 
-    void OrderBook::free_order(ArenaIdx idx) noexcept{
+    void OrderBook::free_order(const ArenaIdx idx) noexcept{
         m_order_buffer[idx].next_idx = m_head_order;
         m_head_order = idx;
     }
 
-    ArenaIdx OrderBook::alloc_price_level(){
+    ArenaIdx OrderBook::alloc_price_level() noexcept{
         if(m_head_price_level == kNullIdx) [[unlikely]]{
             return kNullIdx;
         }
 
+        const ArenaIdx idx = m_head_price_level;
+        auto& price_level = m_price_level_buffer[idx];
+        m_head_price_level = price_level.head_idx;
+        price_level.head_idx = kNullIdx;
+        price_level.tail_idx = kNullIdx;
 
+        return idx;
+    }
+
+    void OrderBook::free_price_level(const ArenaIdx idx) noexcept{
+        m_price_level_buffer[idx].head_idx = m_head_price_level;
+        m_head_price_level = idx;
     }
 }
