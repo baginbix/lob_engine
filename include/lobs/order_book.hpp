@@ -1,16 +1,18 @@
 #pragma once
 #include <vector>
+#include <map>
+#include <unordered_map>
 #include "lobs/types.hpp"
 namespace lob
 {
     class OrderBook{
         public:
             OrderBook() noexcept;
-            void add(NoramlizedOrder) noexcept;
-            void Cancel(NoramlizedOrder) noexcept;
-            void Delete(NoramlizedOrder) noexcept;
-            void Replace(NoramlizedOrder) noexcept;
-            void Execute();
+            void add    (const NoramlizedOrder&) noexcept;
+            void cancel (const NoramlizedOrder&) noexcept;
+            void del (const NoramlizedOrder&) noexcept;
+            void replace(const NoramlizedOrder&) noexcept;
+            void execute(const NoramlizedOrder&) noexcept;
             
         private:
             ArenaIdx alloc_order() noexcept;
@@ -19,12 +21,16 @@ namespace lob
             ArenaIdx alloc_price_level() noexcept;
             void     free_price_level(ArenaIdx) noexcept;
 
-            void     append_to_level(ArenaIdx level_idx, ArenaIdx order_idx) noexcept;
-            void     unlink_from_level(ArenaIdx order_idx);
+            void     append_to_level(ArenaIdx order_idx, ArenaIdx level_idx) noexcept;
+            void     unlink_from_level(ArenaIdx order_idx) noexcept;
             ArenaIdx m_head_order;
             ArenaIdx m_head_price_level;
             std::vector<Order>      m_order_buffer;
             std::vector<PriceLevel> m_price_level_buffer;
+
+            std::map<Price, Order, std::greater<Price>> m_bids;
+            std::map<Price, Order, std::less<Price>>    m_asks;
+            std::unordered_map<OrderId, ArenaIdx>       m_order_lookup; 
             
     };
 } 
