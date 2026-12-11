@@ -22,6 +22,7 @@ namespace lob{
         if(order_idx == kNullIdx)[[unlikely]]{
             return;
         }
+
         auto& order = m_order_buffer[order_idx];
         order.id    = new_order.order_id;
         order.price = new_order.price;
@@ -29,10 +30,13 @@ namespace lob{
         order.side  = new_order.side;
 
         ArenaIdx level_idx = kNullIdx;
+        // Is it a buy or a sell
         if(new_order.side == Side::Buy){
             auto[it, inserted] = m_bids.try_emplace(new_order.price, kNullIdx);
+
             if(inserted){
-                level_idx = alloc_order();
+                level_idx = alloc_price_level();
+                // Roll back the map insertion and order slot if the level pool is exhausted
                 if(level_idx == kNullIdx)[[unlikely]]{
                     m_bids.erase(it);
                     free_order(order_idx);
@@ -41,9 +45,32 @@ namespace lob{
                 m_price_level_buffer[level_idx].price = new_order.price;
                 it->second = level_idx;
             }
+            else{
+                level_idx = it->second;
+            }
+        }
+        // If not buy then it's selling
+        else{
+            auto [it, inserted] = m_asks.try_emplace(new_order.price, kNullIdx);
+            if(inserted){
+                level_idx = alloc_price_level();
+                if(level_idx == kNullIdx) [[unlikely]]{
+                    m_asks.erase(it);
+                    free_order(order_idx);
+                    return;
+                }
+                m_price_level_buffer[level_idx].price = new_order.price;
+                it->second = level_idx;
+            }
+            else{
+                level_idx = it->second;
+            }
         }
 
         append_to_level(order_idx, level_idx);
+
+        // Register order_id for Cancel/Execute/Delete/Replace
+        m_order_lookup.emplace(new_order.order_id, order_idx);
     }
 
 

@@ -28,8 +28,8 @@ namespace lob
             std::vector<Order>      m_order_buffer;
             std::vector<PriceLevel> m_price_level_buffer;
 
-            std::map<Price, Order, std::greater<Price>> m_bids;
-            std::map<Price, Order, std::less<Price>>    m_asks;
+            std::map<Price, ArenaIdx, std::greater<Price>> m_bids;
+            std::map<Price, ArenaIdx, std::less<Price>>    m_asks;
             std::unordered_map<OrderId, ArenaIdx>       m_order_lookup; 
             
     };
