@@ -2,6 +2,7 @@
 #include <vector>
 #include <map>
 #include <unordered_map>
+#include <optional>
 #include "lobs/types.hpp"
 namespace lob
 {
@@ -14,7 +15,15 @@ namespace lob
             void replace(const NoramlizedOrder&) noexcept;
             void execute(const NoramlizedOrder&) noexcept;
             
+            [[nodiscard]] std::optional<Price> best_bid() const noexcept;
+            [[nodiscard]] std::optional<Price> best_ask() const noexcept;
+
+            [[nodiscard]] size_t bid_level_count() const noexcept;
+            [[nodiscard]] size_t ask_level_count() const noexcept;
         private:
+
+            friend struct OrderBookInspector;
+
             ArenaIdx alloc_order() noexcept;
             void     free_order(ArenaIdx) noexcept;
             

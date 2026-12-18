@@ -30,7 +30,6 @@ namespace lob{
         order.side  = new_order.side;
 
         ArenaIdx level_idx = kNullIdx;
-        // Is it a buy or a sell
         if(new_order.side == Side::Buy){
             auto[it, inserted] = m_bids.try_emplace(new_order.price, kNullIdx);
 
@@ -49,7 +48,6 @@ namespace lob{
                 level_idx = it->second;
             }
         }
-        // If not buy then it's selling
         else{
             auto [it, inserted] = m_asks.try_emplace(new_order.price, kNullIdx);
             if(inserted){
@@ -170,4 +168,16 @@ namespace lob{
         order.next_idx = kNullIdx;
         order.level_idx = kNullIdx;
     }
+
+    [[nodiscard]] std::optional<Price> OrderBook::best_bid() const noexcept{
+        return m_bids.empty() ? std::nullopt : std::optional{m_bids.begin()->first};
+    }
+
+    [[nodiscard]]  std::optional<Price> OrderBook::best_ask() const noexcept{
+        return m_asks.empty() ? std::nullopt : std::optional{m_asks.begin()->first};
+    }
+
+    [[nodiscard]] size_t OrderBook::ask_level_count() const noexcept{ return m_bids.size();}
+
+    [[nodiscard]] size_t OrderBook::bid_level_count() const noexcept{ return m_asks.size();}
 }

@@ -14,8 +14,13 @@ option(ENABLE_TSAN "Enable ThreadSanitizer for concurrent testing" OFF)
 
 find_package(Threads REQUIRED)
 
-add_library(lob_core INTERFACE)
-target_include_directories(lob_core INTERFACE ${CMAKE_CURRENT_SOURCE_DIR}/include)
+add_library(lob_core STATIC 
+        src/itch_parser.cpp
+        src/order_book.cpp
+        include/lobs/ring_buffer.hpp
+        include/lobs/types.hpp 
+)
+target_include_directories(lob_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
 target_link_libraries(lob_core INTERFACE Threads::Threads)
 
 if(MSVC)
@@ -52,11 +57,7 @@ endif()
 
 Include(FetchContent)
 
-add_executable(lob_engine 
-    include/lobs/ring_buffer.hpp
-    include/lobs/types.hpp    
-    src/itch_parser.cpp
-    src/order_book.cpp
+add_executable(lob_engine    
     src/main.cpp
 )
 target_link_libraries(lob_engine PRIVATE lob_core)
@@ -72,6 +73,7 @@ FetchContent_MakeAvailable(Catch2)
 enable_testing()
 add_executable(lob_tests
     tests/test_matching.cpp
+    tests/test_order_book.cpp
 )
 
 target_link_libraries(lob_tests PRIVATE lob_core Catch2::Catch2WithMain)
